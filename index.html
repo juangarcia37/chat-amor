@@ -1,0 +1,408 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Chat Juan & Chung Ái Linh - Texto PWA</title>
+<link rel="manifest" href="manifest.json" />
+<style>
+  body {
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    background: linear-gradient(135deg, #d8eefe, #f3faff);
+    margin: 0; padding: 0;
+    display: flex;
+    flex-direction: column;
+    height: 100vh;
+  }
+  header {
+    background: #1b4965;
+    color: white;
+    padding: 20px;
+    text-align: center;
+    box-shadow: 0 3px 6px rgba(0,0,0,0.1);
+  }
+  header h1 {
+    margin: 0;
+    font-weight: 700;
+    font-size: 1.9rem;
+    letter-spacing: 2px;
+  }
+  header p {
+    margin: 6px 0 0;
+    font-style: italic;
+    font-weight: 500;
+    font-size: 1.1rem;
+    color: #a9d6e5;
+  }
+  #selectorIdioma {
+    background: white;
+    padding: 12px 24px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 20px;
+    border-bottom: 3px solid #1b4965;
+  }
+  #selectorIdioma label {
+    font-weight: 700;
+    color: #1b4965;
+    font-size: 1.1rem;
+  }
+  #miIdiomaSelect {
+    padding: 8px 14px;
+    font-size: 1.1rem;
+    border: 2px solid #1b4965;
+    border-radius: 8px;
+    cursor: pointer;
+    background: #e1f0ff;
+    transition: background-color 0.3s ease;
+  }
+  #miIdiomaSelect:hover {
+    background: #c4def9;
+  }
+  #chat {
+    flex-grow: 1;
+    overflow-y: auto;
+    background: #ffffff;
+    padding: 25px 20px;
+    box-shadow: inset 0 0 15px #b6d0e9;
+    border-radius: 0 0 15px 15px;
+  }
+  .mensaje {
+    max-width: 70%;
+    margin-bottom: 20px;
+    padding: 14px 18px;
+    border-radius: 20px;
+    position: relative;
+    word-wrap: break-word;
+    box-shadow: 0 3px 8px rgba(0,0,0,0.12);
+    font-size: 1.1rem;
+    line-height: 1.5;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    transition: background-color 0.3s ease;
+  }
+  .yo {
+    background: #a6dcef;
+    margin-left: auto;
+    text-align: right;
+    box-shadow: 0 3px 12px rgba(28, 115, 183, 0.5);
+  }
+  .otro {
+    background: #f0f5f9;
+    margin-right: auto;
+    text-align: left;
+    box-shadow: 0 3px 12px rgba(102, 117, 139, 0.3);
+  }
+  .texto-original {
+    font-weight: 600;
+    color: #0a3257;
+  }
+  .texto-traducido {
+    font-style: italic;
+    color: #29517a;
+  }
+  .acciones {
+    display: flex;
+    gap: 6px;
+    font-size: 16px;
+    opacity: 0.6;
+    user-select: none;
+    justify-content: flex-end;
+  }
+  .mensaje:hover .acciones {
+    opacity: 1;
+  }
+  .acciones button {
+    background: transparent;
+    border: none;
+    cursor: pointer;
+    color: #1b4965;
+    font-weight: 700;
+    padding: 2px 6px;
+    border-radius: 6px;
+    font-size: 16px;
+    transition: background-color 0.25s ease, color 0.25s ease;
+  }
+  .acciones button:hover {
+    background-color: #1b4965;
+    color: white;
+  }
+  #inputArea {
+    display: flex;
+    padding: 18px 15px;
+    background: white;
+    border-top: 3px solid #1b4965;
+    gap: 12px;
+    align-items: center;
+  }
+  #inputTexto {
+    flex-grow: 1;
+    padding: 14px 18px;
+    font-size: 1.2rem;
+    border: 2px solid #1b4965;
+    border-radius: 14px;
+    outline: none;
+    box-shadow: inset 0 2px 5px rgba(0,0,0,0.1);
+    transition: border-color 0.3s ease, box-shadow 0.3s ease;
+  }
+  #inputTexto:focus {
+    border-color: #144e75;
+    box-shadow: 0 0 10px #144e75aa;
+  }
+  #btnEnviar {
+    background: #1b4965;
+    color: white;
+    border: none;
+    border-radius: 14px;
+    padding: 14px 22px;
+    font-size: 1.1rem;
+    cursor: pointer;
+    font-weight: 700;
+    box-shadow: 0 4px 8px #144e75cc;
+    transition: background-color 0.3s ease, box-shadow 0.3s ease;
+  }
+  #btnEnviar:hover {
+    background: #144e75;
+    box-shadow: 0 8px 14px #0f3957cc;
+  }
+  .edit-input {
+    flex-grow: 1;
+    font-size: 1.1rem;
+    padding: 10px 14px;
+    border-radius: 14px;
+    border: 2px solid #1b4965;
+    box-sizing: border-box;
+    box-shadow: inset 0 2px 6px rgba(0,0,0,0.12);
+  }
+  /* Responsive */
+  @media(max-width: 600px) {
+    .mensaje {
+      max-width: 90%;
+      font-size: 1rem;
+      padding: 12px 14px;
+    }
+    #inputTexto {
+      font-size: 1rem;
+      padding: 12px 14px;
+    }
+    #btnEnviar {
+      padding: 12px 18px;
+      font-size: 1rem;
+    }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <h1>Chat de Juan Garcia & Chung Ái Linh</h1>
+  <p>Comunícate en Español o Vietnamita y comparte tu amor 💙</p>
+</header>
+
+<div id="selectorIdioma">
+  <label for="miIdiomaSelect"><b>Mi idioma:</b></label>
+  <select id="miIdiomaSelect" title="Selecciona el idioma en que escribes">
+    <option value="es">Español</option>
+    <option value="vi">Vietnamita</option>
+  </select>
+</div>
+
+<div id="chat"></div>
+
+<div id="inputArea">
+  <input type="text" id="inputTexto" placeholder="Escribe tu mensaje aquí..." autocomplete="off" />
+  <button id="btnEnviar">Enviar</button>
+</div>
+
+<!-- Firebase -->
+<script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-app.js"></script>
+<script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-database.js"></script>
+
+<script>
+  const firebaseConfig = {
+    apiKey: "AIzaSyA6FQStN_J0YjpxysHPLiklitYFZ4YxciI",
+    authDomain: "mitcha-1d74b.firebaseapp.com",
+    databaseURL: "https://mitcha-1d74b-default-rtdb.firebaseio.com",
+    projectId: "mitcha-1d74b",
+    storageBucket: "mitcha-1d74b.appspot.com",
+    messagingSenderId: "578749385003",
+    appId: "1:578749385003:web:9d764641dac04c1a699d6e",
+    measurementId: "G-C3SLEMHGL5"
+  };
+
+  firebase.initializeApp(firebaseConfig);
+  const db = firebase.database();
+
+  const chatDiv = document.getElementById("chat");
+  const inputTexto = document.getElementById("inputTexto");
+  const btnEnviar = document.getElementById("btnEnviar");
+  const miIdiomaSelect = document.getElementById("miIdiomaSelect");
+
+  let miIdioma = miIdiomaSelect.value;
+  miIdiomaSelect.addEventListener("change", () => {
+    miIdioma = miIdiomaSelect.value;
+  });
+
+  function escapeHtml(text) {
+    const div = document.createElement('div');
+    div.textContent = text;
+    return div.innerHTML;
+  }
+
+  async function traducir(texto, fromLang, toLang) {
+    try {
+      const url = `https://api.mymemory.translated.net/get?q=${encodeURIComponent(texto)}&langpair=${fromLang}|${toLang}`;
+      const res = await fetch(url);
+      const data = await res.json();
+      return data.responseData.translatedText;
+    } catch(e) {
+      console.error("Error en traducción:", e);
+      return "[Error en traducción]";
+    }
+  }
+
+  function mostrarMensaje(data) {
+    if(document.getElementById(data.id)) return;
+
+    const soyYo = data.origen === (miIdioma === "es" ? "Español" : "Vietnamita");
+    const clase = soyYo ? "yo" : "otro";
+
+    const mensajeDiv = document.createElement("div");
+    mensajeDiv.className = `mensaje ${clase}`;
+    mensajeDiv.id = data.id;
+
+    mensajeDiv.innerHTML = `
+      <div class="texto-original">${escapeHtml(data.textoOriginal)}</div>
+      <div class="texto-traducido">${escapeHtml(data.textoTraducido)}</div>
+      <div class="acciones">
+        <button class="btn-like" title="Me gusta ❤️">${data.likes > 0 ? "❤️ "+data.likes : "🤍"}</button>
+        <button class="btn-editar" title="Editar mensaje">✏️</button>
+        <button class="btn-borrar" title="Borrar mensaje">🗑️</button>
+      </div>
+    `;
+
+    chatDiv.appendChild(mensajeDiv);
+    chatDiv.scrollTop = chatDiv.scrollHeight;
+
+    const btnLike = mensajeDiv.querySelector(".btn-like");
+    const btnEditar = mensajeDiv.querySelector(".btn-editar");
+    const btnBorrar = mensajeDiv.querySelector(".btn-borrar");
+    const textoOriginalDiv = mensajeDiv.querySelector(".texto-original");
+    const textoTraducidoDiv = mensajeDiv.querySelector(".texto-traducido");
+
+    btnLike.onclick = () => {
+      const nuevoLikes = (data.likes || 0) + 1;
+      db.ref("mensajes/"+data.id).update({likes: nuevoLikes});
+    };
+
+    btnBorrar.onclick = () => {
+      if(confirm("¿Seguro quieres borrar este mensaje?")) {
+        db.ref("mensajes/"+data.id).remove();
+      }
+    };
+
+    btnEditar.onclick = () => {
+      const inputEdit = document.createElement("input");
+      inputEdit.type = "text";
+      inputEdit.value = data.textoOriginal;
+      inputEdit.className = "edit-input";
+      mensajeDiv.replaceChild(inputEdit, textoOriginalDiv);
+      textoTraducidoDiv.style.display = "none";
+      inputEdit.focus();
+
+      async function guardarEdit() {
+        const textoNuevo = inputEdit.value.trim();
+        if(textoNuevo) {
+          const traducido = await traducir(textoNuevo, miIdioma, miIdioma === "es" ? "vi" : "es");
+          db.ref("mensajes/"+data.id).update({
+            textoOriginal: textoNuevo,
+            textoTraducido: traducido
+          });
+        } else {
+          mensajeDiv.replaceChild(textoOriginalDiv, inputEdit);
+          textoTraducidoDiv.style.display = "";
+        }
+      }
+
+      inputEdit.onkeydown = (e) => {
+        if(e.key === "Enter") {
+          guardarEdit();
+        } else if(e.key === "Escape") {
+          mensajeDiv.replaceChild(textoOriginalDiv, inputEdit);
+          textoTraducidoDiv.style.display = "";
+        }
+      };
+
+      inputEdit.onblur = guardarEdit;
+    };
+  }
+
+  btnEnviar.onclick = async () => {
+    const texto = inputTexto.value.trim();
+    if(!texto) return;
+
+    btnEnviar.disabled = true;
+    btnEnviar.textContent = "Enviando...";
+
+    const idiomaDestino = miIdioma === "es" ? "vi" : "es";
+    const traduccion = await traducir(texto, miIdioma, idiomaDestino);
+
+    const nuevoMsg = {
+      origen: miIdioma === "es" ? "Español" : "Vietnamita",
+      textoOriginal: texto,
+      textoTraducido: traduccion,
+      likes: 0
+    };
+
+    const mensajeRef = await db.ref("mensajes").push(nuevoMsg);
+
+    inputTexto.value = "";
+    inputTexto.focus();
+
+    btnEnviar.disabled = false;
+    btnEnviar.textContent = "Enviar";
+  };
+
+  db.ref("mensajes").on("child_added", snapshot => {
+    const data = snapshot.val();
+    data.id = snapshot.key;
+    mostrarMensaje(data);
+  });
+
+  db.ref("mensajes").on("child_changed", snapshot => {
+    const data = snapshot.val();
+    data.id = snapshot.key;
+    const mensajeDiv = document.getElementById(data.id);
+    if(mensajeDiv) {
+      mensajeDiv.querySelector(".texto-original").textContent = data.textoOriginal;
+      mensajeDiv.querySelector(".texto-traducido").textContent = data.textoTraducido;
+      const btnLike = mensajeDiv.querySelector(".btn-like");
+      btnLike.textContent = data.likes > 0 ? "❤️ "+data.likes : "🤍";
+    }
+  });
+
+  db.ref("mensajes").on("child_removed", snapshot => {
+    const id = snapshot.key;
+    const elem = document.getElementById(id);
+    if(elem) elem.remove();
+  });
+
+  // Scroll to bottom on load
+  window.onload = () => {
+    chatDiv.scrollTop = chatDiv.scrollHeight;
+  };
+</script>
+
+<script>
+// Service worker register para PWA
+if ("serviceWorker" in navigator) {
+  navigator.serviceWorker.register("service-worker.js")
+    .then(() => console.log("Service Worker registrado"))
+    .catch(err => console.error("Error registrando Service Worker:", err));
+}
+</script>
+
+</body>
+</html>
